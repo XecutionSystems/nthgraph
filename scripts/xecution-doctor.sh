@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Xecution doctor — environment check. Secret NAMES only, never values.
+# Xecution doctor v2 ELITE — environment check. Secret NAMES only, never values.
 # Exit 0 = no FAIL (WARNs allowed). Exit 1 = at least one FAIL.
-# Usage: bash scripts/doctor.sh [repo-root]   (default: current directory)
+# Usage: bash scripts/xecution-doctor.sh [repo-root]   (default: current directory)
 set -uo pipefail
 
 ROOT="${1:-$PWD}"
@@ -11,9 +11,9 @@ pass() { printf 'PASS %s\n' "$*"; PASS=$((PASS+1)); }
 warn() { printf 'WARN %s\n' "$*"; WARN=$((WARN+1)); }
 fail() { printf 'FAIL %s\n' "$*"; FAIL=$((FAIL+1)); }
 
-echo "== Xecution doctor =="
+echo "== Xecution doctor v2 =="
 echo "root: $ROOT"
-echo "-- tools --"
+echo "-- required tools --"
 for tool in node npm python3 gh git; do
   if command -v "$tool" >/dev/null 2>&1; then
     pass "$tool $("$tool" --version 2>/dev/null | head -n1)"
@@ -21,20 +21,21 @@ for tool in node npm python3 gh git; do
     fail "$tool missing (required)"
   fi
 done
-for tool in wrangler gemini; do
+echo "-- elite tools (WARN if missing; post-create installs) --"
+for tool in wrangler gemini claude codex opencode aider semgrep ruff uv docker terraform aws kubectl helm; do
   if command -v "$tool" >/dev/null 2>&1; then
     pass "$tool $("$tool" --version 2>/dev/null | head -n1)"
   else
-    warn "$tool missing (post-create.sh installs it; or: npm install -g ${tool/wrangler/wrangler} / @google/gemini-cli)"
+    warn "$tool missing (post-create/feature installs it; non-fatal)"
   fi
 done
 
 echo "-- secret names (values never shown) --"
-for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID GEMINI_API_KEY; do
+for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID GEMINI_API_KEY ANTHROPIC_API_KEY OPENAI_API_KEY CONTEXT7_API_KEY; do
   if [ -n "${!name:-}" ]; then
     pass "secret $name present (value hidden)"
   else
-    warn "secret $name absent — set as Codespaces user secret in GitHub Settings"
+    warn "secret $name absent — set as Codespaces user secret in GitHub Settings (Shane gate)"
   fi
 done
 
@@ -60,13 +61,36 @@ check_json "$ROOT/.gemini/settings.json"
 check_json "$ROOT/.devcontainer/devcontainer.json"
 check_json "$ROOT/.vscode/settings.json"
 check_json "$ROOT/.vscode/extensions.json"
+check_json "$ROOT/.vscode/tasks.json"
+check_json "$ROOT/.vscode/launch.json"
+
+echo "-- extension roster --"
+if [ -f "$ROOT/.vscode/extensions.json" ] && command -v python3 >/dev/null 2>&1; then
+  python3 - "$ROOT/.vscode/extensions.json" <<'PY' || warn "could not read extensions"
+import json, sys
+recs = json.load(open(sys.argv[1])).get("recommendations", [])
+print(f"  recommended extensions: {len(recs)}")
+if "Google.geminicodeassist" in recs:
+    print("  WARN dead extension Google.geminicodeassist still recommended (individual tier ended 2026-06-18)")
+PY
+fi
+if command -v code >/dev/null 2>&1; then
+  count="$(code --list-extensions 2>/dev/null | wc -l | tr -d ' ')"
+  if [ "${count:-0}" -gt 0 ] 2>/dev/null; then
+    pass "code CLI installed extensions: $count"
+  else
+    warn "code CLI present but 0 extensions listed (web codespace may not expose them)"
+  fi
+else
+  warn "code CLI not on PATH (normal outside VS Code terminal)"
+fi
 
 echo "-- MCP endpoints configured (names/urls from config, no auth check) --"
 if [ -f "$ROOT/.vscode/mcp.json" ] && command -v python3 >/dev/null 2>&1; then
   python3 - "$ROOT/.vscode/mcp.json" <<'PY' || warn "could not read mcp servers"
 import json, sys
 d = json.load(open(sys.argv[1]))
-for name, cfg in d.get("servers", {}).items():
+for name, cfg in sorted(d.get("servers", {}).items()):
     print(f"  {name}: {cfg.get('url','?')}")
 PY
 fi
