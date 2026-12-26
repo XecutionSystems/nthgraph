@@ -1,0 +1,93 @@
+{
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "bradlc.vscode-tailwindcss",
+        "eamodio.gitlens",
+        "usernamehw.errorlens",
+        "github.vscode-github-actions",
+        "github.copilot",
+        "github.copilot-chat",
+        "Google.geminicodeassist",
+        "redhat.vscode-yaml",
+        "tamasfe.even-better-toml",
+        "mikestead.dotenv",
+        "davidanson.vscode-markdownlint",
+        "streetsidesoftware.code-spell-checker"
+      ],
+      "settings": {
+        "editor.fontSize": 14,
+        "editor.formatOnSave": true,
+        "editor.minimap.enabled": false,
+        "editor.wordWrap": "on",
+        "files.eol": "\n",
+        "files.trimTrailingWhitespace": true,
+        "git.autofetch": true,
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/node:1": {
+      "nodeGypDependencies": true,
+      "version": "22"
+    },
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "3.12"
+    }
+  },
+  "forwardPorts": [
+    8787,
+    5173,
+    3000
+  ],
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb",
+    "storage": "32gb"
+  },
+  "image": "mcr.microsoft.com/devcontainers/base:bookworm",
+  "name": "Xecution Elite Dev Cockpit",
+  "portsAttributes": {
+    "3000": {
+      "label": "Node / preview",
+      "onAutoForward": "notify",
+      "protocol": "http",
+      "visibility": "private"
+    },
+    "5173": {
+      "label": "Vite dev",
+      "onAutoForward": "notify",
+      "protocol": "http",
+      "visibility": "private"
+    },
+    "8787": {
+      "label": "Wrangler / Workers dev",
+      "onAutoForward": "notify",
+      "protocol": "http",
+      "visibility": "private"
+    }
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "remoteEnv": {
+    "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0",
+    "NODE_ENV": "development",
+    "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+    "WRANGLER_SEND_METRICS": "false"
+  },
+  "remoteUser": "vscode",
+  "secrets": {
+    "CLOUDFLARE_ACCOUNT_ID": {
+      "description": "Cloudflare account ID. Set as a Codespaces user secret in GitHub Settings, never in the repo."
+    },
+    "CLOUDFLARE_API_TOKEN": {
+      "description": "Scoped Cloudflare API token (Workers/Pages/D1/KV/R2 as needed). Set as a Codespaces user secret in GitHub Settings, never in the repo."
+    },
+    "GEMINI_API_KEY": {
+      "description": "Gemini API key for Gemini CLI. Set as a Codespaces user secret in GitHub Settings, never in the repo. Do not use admin@xecution.org for Gemini."
+    }
+  }
+}
