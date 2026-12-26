@@ -22,13 +22,32 @@ for tool in node npm python3 gh git; do
   fi
 done
 echo "-- elite tools (WARN if missing; post-create installs) --"
-for tool in wrangler gemini claude codex opencode aider semgrep ruff uv docker terraform aws kubectl helm; do
+for tool in wrangler gemini claude codex aider semgrep ruff uv docker terraform aws kubectl helm; do
   if command -v "$tool" >/dev/null 2>&1; then
     pass "$tool $("$tool" --version 2>/dev/null | head -n1)"
   else
     warn "$tool missing (post-create/feature installs it; non-fatal)"
   fi
 done
+
+echo "-- OpenCode v2 / Google AI Ultra pilot (thru Jan 9 2027) --"
+if command -v opencode >/dev/null 2>&1; then
+  oc_ver="$(opencode --version 2>/dev/null | head -n1)"
+  oc_major="$(printf '%s' "$oc_ver" | grep -oE '[0-9]+' | head -n1)"
+  if [ "${oc_major:-0}" -ge 2 ] 2>/dev/null; then
+    pass "opencode v2: $oc_ver (@opencode/cli — Ultra lane available)"
+  else
+    fail "opencode v1: $oc_ver — NO Google AI Ultra option. Fix: npm install -g @opencode/cli"
+  fi
+else
+  warn "opencode missing — install v2: npm install -g @opencode/cli (v1 opencode-ai has no Ultra lane)"
+fi
+# Ultra readiness: no verified safe CLI query for provider state, so no fake check.
+echo "  Ultra connect (Shane, personal @gmail Ultra only, never admin@xecution.org):"
+echo "    opencode auth login google-ai-plan   # or in-session: /connect > Google AI Ultra plan"
+echo "    verify in-session with /models (gemini-4-neon/carbon/hydrogen, gemini-3.5-flash-lite)"
+echo "  CAVEAT unpaid-terms: Google logs prompts/code/tool calls/responses incl. human review;"
+echo "  commercial code -> paid Gemini API key. Default: non-sensitive/public code only. docs/GOOGLE-AI-ULTRA.md"
 
 echo "-- secret names (values never shown) --"
 for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID GEMINI_API_KEY ANTHROPIC_API_KEY OPENAI_API_KEY CONTEXT7_API_KEY; do
