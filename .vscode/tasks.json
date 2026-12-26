@@ -1,0 +1,82 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "xecution: doctor",
+      "type": "shell",
+      "command": "bash scripts/xecution-doctor.sh .",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "xecution: wrangler dev (8787)",
+      "type": "shell",
+      "command": "wrangler dev --port 8787",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "wrangler",
+        "pattern": {
+          "regexp": "^(.*)$",
+          "message": 1
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Starting local server",
+          "endsPattern": "Ready on"
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "xecution: wrangler deploy dry-run",
+      "type": "shell",
+      "command": "wrangler deploy --dry-run",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "xecution: npm test",
+      "type": "shell",
+      "command": "npm test --if-present",
+      "problemMatcher": [],
+      "group": "test",
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "xecution: security sweep",
+      "type": "shell",
+      "command": "bash -c 'command -v semgrep >/dev/null && semgrep --config auto --error . || echo \"semgrep missing (post-create installs; WARN only)\"; command -v trivy >/dev/null && trivy fs --scanners vuln,secret,misconfig . || echo \"trivy missing (optional; WARN only)\"'",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "xecution: git sync status",
+      "type": "shell",
+      "command": "git fetch --all --prune && git status -sb && git log --oneline -5",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    }
+  ]
+}
