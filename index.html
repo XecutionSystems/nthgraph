@@ -1,93 +1,125 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NthGraph Sentinel V2.0 — Fourth-Party Concentration &amp; CISA KEV Intelligence</title>
-  <style>
-    :root { --bg:#0b1020; --card:#131a31; --border:#243054; --text:#e6ecff; --muted:#9aa8cc; --accent:#38bdf8; --crit:#ef4444; --high:#f59e0b; --ok:#22c55e; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; padding:2rem 1.25rem; }
-    .wrap { max-width:1120px; margin:0 auto; }
-    header { border-bottom:1px solid var(--border); padding-bottom:1.5rem; margin-bottom:2rem; }
-    .badge { display:inline-block; font-size:.75rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.3); padding:.25rem .65rem; border-radius:999px; margin-bottom:.75rem; }
-    h1 { font-size:2rem; margin-bottom:.4rem; }
-    .sub { color:var(--muted); max-width:780px; }
-    h2 { font-size:1.25rem; margin:2rem 0 1rem; color:#fff; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:1rem; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1rem; }
-    .card h3 { font-size:.98rem; margin-bottom:.35rem; color:var(--accent); }
-    .card p { font-size:.86rem; color:var(--muted); }
-    .scanner { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.25rem; margin-top:1rem; display:flex; flex-wrap:wrap; gap:.75rem; align-items:center; }
-    .scanner input { flex:1 1 260px; background:#090d1a; border:1px solid var(--border); color:#fff; padding:.6rem .85rem; border-radius:8px; font-size:.95rem; }
-    .scanner button { background:var(--accent); color:#04111d; border:0; padding:.62rem 1.1rem; border-radius:8px; font-weight:700; cursor:pointer; }
-    #scan-out { width:100%; font-size:.9rem; color:var(--ok); margin-top:.25rem; }
-    table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; font-size:.88rem; }
-    th, td { text-align:left; padding:.72rem .85rem; border-bottom:1px solid var(--border); }
-    th { background:#0f162b; color:var(--muted); font-weight:600; }
-    .sev-c { color:var(--crit); font-weight:700; }
-    .sev-h { color:var(--high); font-weight:700; }
-    footer { margin-top:2.5rem; color:var(--muted); font-size:.82rem; border-top:1px solid var(--border); padding-top:1rem; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NthGraph — Vendor AI-Policy Delta Intelligence | Xecution</title>
+<meta name="description" content="NthGraph tracks dated vendor AI-policy, terms, and subprocessor changes with citations, so security and compliance teams can see what changed, when, and where it was published. Scoped per evaluation; pricing pending.">
+<link rel="canonical" href="https://nth.xecution.org/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NthGraph — Vendor AI-Policy Delta Intelligence">
+<meta property="og:description" content="Dated, cited vendor policy changes. Scoped per evaluation; pricing pending.">
+<meta property="og:url" content="https://nth.xecution.org/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"NthGraph","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://nth.xecution.org/","description":"Vendor AI-policy delta intelligence: dated, cited tracking of vendor policy, terms, and subprocessor changes.","provider":{"@type":"Organization","name":"Xecution","url":"https://xecution.org/"}}
+</script>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <span class="badge">NthGraph Sentinel V2.0</span>
-      <h1>Autonomous Fourth-Party Concentration &amp; CISA KEV Intelligence</h1>
-      <p class="sub">Real-time fourth-party vendor concentration mapping, Shadow-AI Zero-Data-Retention (ZDR) verification, and 2026 CISA KEV supply-chain advisory telemetry.</p>
-    </header>
+<header class="site-header">
+  <a class="brand" href="/">NthGraph</a>
+  <nav aria-label="Primary">
+    <a href="#what">What it tracks</a>
+    <a href="#deltas">Delta explorer</a>
+    <a href="#kev">KEV checker</a>
+    <a href="#evaluation">Evaluation</a>
+    <a href="#methodology">Methodology</a>
+  </nav>
+</header>
 
-    <section>
-      <h2>5-Domain Fourth-Party Concentration Scanner</h2>
-      <div class="grid">
-        <div class="card"><h3>1. Cloud &amp; Edge</h3><p>Detects shared hyperscaler, CDN, and DNS single points of failure across upstream vendors.</p></div>
-        <div class="card"><h3>2. Identity &amp; Zero-Trust</h3><p>Maps SSO, IdP, OAuth, and hardware-key federation concentration.</p></div>
-        <div class="card"><h3>3. Shadow-AI &amp; ZDR</h3><p>Audits third-party LLM gateways and enforces Zero-Data-Retention boundaries.</p></div>
-        <div class="card"><h3>4. CI/CD &amp; Artifacts</h3><p>Tracks build runners, package registries, and SBOM provenance chains.</p></div>
-        <div class="card"><h3>5. Telemetry &amp; SecOps</h3><p>Evaluates observability pipelines, SIEM forwarders, and MDR concentration.</p></div>
-      </div>
-      <div class="scanner">
-        <input id="domain-in" type="text" placeholder="Enter vendor domain (e.g., vendor.example.com)" value="acme-cloud.io" />
-        <button onclick="runScan()">Run 5-Domain Scan</button>
-        <div id="scan-out">Ready: 5-Domain Concentration &amp; Shadow-AI ZDR engine online.</div>
-      </div>
-    </section>
+<main>
+  <section class="hero">
+    <p class="eyebrow">Xecution · Vendor intelligence</p>
+    <h1>Know what your vendors changed — dated, cited, defensible.</h1>
+    <p class="lede">NthGraph tracks vendor AI-policy, terms-of-service, data-processing, and subprocessor changes as dated delta records. Every record carries its source URL and retrieval date, so a reviewer can check the claim instead of trusting it.</p>
+    <p class="cta-row">
+      <a class="button" href="mailto:shane@xecution.org?subject=NthGraph%20evaluation%20request">Request a scoped evaluation</a>
+      <a class="button button-ghost" href="#deltas">Explore the delta data</a>
+    </p>
+    <p class="note">Engagements are <strong>scoped per evaluation</strong>; pricing is pending and quoted per scope. No self-serve plan is offered at this time.</p>
+  </section>
 
-    <section>
-      <h2>Verified 2026 Supply-Chain &amp; CISA KEV Advisories (DLT-2026-001 — DLT-2026-013)</h2>
-      <table>
-        <thead><tr><th>Advisory ID</th><th>Domain</th><th>Severity</th><th>Summary</th></tr></thead>
-        <tbody id="adv-body"></tbody>
-      </table>
-    </section>
+  <section id="what" aria-labelledby="what-h">
+    <h2 id="what-h">What NthGraph tracks</h2>
+    <div class="cards">
+      <article class="card">
+        <h3>AI &amp; data-use policy</h3>
+        <p>Changes to how a vendor trains on, retains, or shares customer data — the clauses that silently rewrite your risk posture.</p>
+      </article>
+      <article class="card">
+        <h3>Terms &amp; DPA changes</h3>
+        <p>Dated revisions to terms of service and data-processing addenda, recorded with the published source.</p>
+      </article>
+      <article class="card">
+        <h3>Subprocessor changes</h3>
+        <p>Additions and removals in vendor subprocessor lists — new parties touching your data, surfaced as they publish.</p>
+      </article>
+      <article class="card">
+        <h3>Security posture notices</h3>
+        <p>Published security and compliance notices that affect vendor risk decisions, cited to the vendor's own page.</p>
+      </article>
+    </div>
+  </section>
 
-    <footer>NthGraph Sentinel V2.0 &bull; XecutionSystems Infrastructure</footer>
-  </div>
-  <script>
-    const advisories = [
-      ["DLT-2026-001","Cloud & Edge","Critical","Edge WAF header-smuggling bypass affecting multi-tenant ingress planes."],
-      ["DLT-2026-002","Identity & Zero-Trust","Critical","SAML assertion replay in federated fourth-party SSO brokers (CISA KEV)."],
-      ["DLT-2026-003","Shadow-AI & ZDR","High","Unapproved LLM proxy telemetry retention violating enterprise ZDR policies."],
-      ["DLT-2026-004","CI/CD & Artifacts","Critical","Ephemeral runner token exfiltration via poisoned composite build actions."],
-      ["DLT-2026-005","Telemetry & SecOps","High","OpenTelemetry collector deserialization RCE in downstream log shippers."],
-      ["DLT-2026-006","Cloud & Edge","High","Anycast BGP route-leak amplification across shared CDN edge PoPs."],
-      ["DLT-2026-007","Identity & Zero-Trust","Critical","OAuth2 refresh-token leakage in fourth-party SaaS integration hubs."],
-      ["DLT-2026-008","Shadow-AI & ZDR","High","RAG vector-store cross-tenant embedding leakage in managed AI APIs."],
-      ["DLT-2026-009","CI/CD & Artifacts","Critical","Signed container-registry metadata tampering in upstream base images."],
-      ["DLT-2026-010","Telemetry & SecOps","High","SIEM ingestion parser buffer overflow exploited in active CISA KEV campaigns."],
-      ["DLT-2026-011","Cloud & Edge","Critical","Serverless worker isolate escape in shared multi-region edge runtimes."],
-      ["DLT-2026-012","Shadow-AI & ZDR","Critical","Prompt-injection credential harvesting via unverified MCP tool connectors."],
-      ["DLT-2026-013","CI/CD & Artifacts","Critical","NPM/PyPI dependency-confusion namespace hijacking in automated release pipelines."]
-    ];
-    document.getElementById("adv-body").innerHTML = advisories.map(([id,dom,sev,sum]) =>
-      `<tr><td><strong>${id}</strong></td><td>${dom}</td><td class="${sev==="Critical"?"sev-c":"sev-h"}">${sev}</td><td>${sum}</td></tr>`
-    ).join("");
-    function runScan() {
-      const v = (document.getElementById("domain-in").value || "target").trim();
-      document.getElementById("scan-out").textContent =
-        `Scan complete for ${v}: 5/5 domains analyzed | ZDR boundary: Verified | Matched advisories: DLT-2026-001..DLT-2026-013.`;
-    }
-  </script>
+  <section id="deltas" aria-labelledby="deltas-h">
+    <h2 id="deltas-h">Delta explorer</h2>
+    <p>Records below render directly from <code>data/deltas.json</code> in the public repository. Citation standard: <strong>a delta without a source URL does not ship.</strong></p>
+    <p id="delta-status" class="note" role="status">Loading delta data…</p>
+    <form id="delta-filters" class="filters" hidden>
+      <label>Search <input type="search" id="delta-search" placeholder="Vendor or keyword" autocomplete="off"></label>
+      <label>Type
+        <select id="delta-type">
+          <option value="">All types</option>
+        </select>
+      </label>
+    </form>
+    <div id="delta-list" class="delta-list"></div>
+  </section>
+
+  <section id="kev" aria-labelledby="kev-h">
+    <h2 id="kev-h">CISA Known Exploited Vulnerabilities checker</h2>
+    <p>Check a CVE against the official CISA KEV catalog. The lookup runs in your browser against CISA's published feed; nothing you type is sent to Xecution.</p>
+    <form id="kev-form" class="kev-form">
+      <label for="kev-input">CVE ID</label>
+      <input id="kev-input" name="cve" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="CVE-2024-12345" pattern="CVE-[0-9]{4}-[0-9]{4,}" required>
+      <button type="submit" class="button">Check KEV catalog</button>
+    </form>
+    <div id="kev-result" role="status" aria-live="polite"></div>
+    <p class="note">Source: <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" rel="noopener">CISA Known Exploited Vulnerabilities Catalog</a>. A “not found” result means the CVE is not listed in KEV — it does <em>not</em> mean the vulnerability is safe or unexploited.</p>
+  </section>
+
+  <section id="evaluation" aria-labelledby="evaluation-h">
+    <h2 id="evaluation-h">How an evaluation works</h2>
+    <ol class="steps">
+      <li><strong>Scope.</strong> You name the vendors and policy areas that matter; we agree the watchlist and lookback window in writing.</li>
+      <li><strong>Baseline.</strong> Current published policy state is captured with source URLs and retrieval dates.</li>
+      <li><strong>Delta report.</strong> Dated changes with citations, impact notes, and explicit confidence labels — including what could not be verified.</li>
+      <li><strong>Review.</strong> A walkthrough of findings and recommended vendor questions. Ongoing monitoring, if wanted, is scoped separately.</li>
+    </ol>
+    <p>Engagements are <strong>scoped per evaluation</strong> and pricing is pending, quoted per scope after the watchlist is agreed.</p>
+    <p><a class="button" href="mailto:shane@xecution.org?subject=NthGraph%20evaluation%20request">Request a scoped evaluation</a></p>
+  </section>
+
+  <section id="methodology" aria-labelledby="methodology-h">
+    <h2 id="methodology-h">Methodology &amp; limitations</h2>
+    <ul>
+      <li>Every delta record requires an <code>https</code> source URL and a retrieval date; schema tests reject uncited records.</li>
+      <li>Records describe <em>published</em> vendor material. Private contract terms, unpublished changes, and vendor intent are out of scope.</li>
+      <li>Confidence is labeled per record. Low-confidence records are marked, not hidden.</li>
+      <li>NthGraph is intelligence, not legal advice and not a compliance certification. Verify material decisions against the cited source.</li>
+      <li>Absence of a delta means no change was found in monitored sources — not proof that nothing changed.</li>
+    </ul>
+    <p>Full detail: <a href="docs/METHODOLOGY.md">methodology</a> · <a href="docs/EVALUATION.md">evaluation process</a></p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p><strong>NthGraph</strong> by Xecution · 205 Casa St, San Luis Obispo, CA 93405</p>
+  <p><a href="mailto:shane@xecution.org">shane@xecution.org</a> · <a href="https://xecution.org/">xecution.org</a> · <a href="/.well-known/security.txt">security.txt</a> · <a href="/llms.txt">llms.txt</a></p>
+  <p class="note">Visual design is preview-pending owner review. Data claims on this page are limited to what the cited records support.</p>
+</footer>
+
+<script src="app.js" defer></script>
 </body>
 </html>
