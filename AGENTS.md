@@ -82,7 +82,8 @@ The cockpit is deliberately multi-agent. Every agent below is bound by this cont
 | **Codex** (`openai.chatgpt` + CLI) | Parallel implementation, reviews | `OPENAI_API_KEY` Codespaces secret or OAuth — Shane gate |
 | **Kilo Code** (`kilocode.Kilo-Code`) | BYOK agent, model-flexible | Shane-supplied keys only |
 | **Cline** (`saoudrizwan.claude-dev`) | BYOK agent (its hosted accounts end Jan 15 2027; extension stays BYOK) | Shane-supplied keys only |
-| **Aider / OpenCode** (CLI) | Terminal pair-programming, scripted edits | BYOK — Shane gate |
+| **Aider** (CLI) | Terminal pair-programming, scripted edits | BYOK — Shane gate |
+| **OpenCode v2** (`@opencode/cli`) | Google AI Ultra pilot lane + BYOK terminal agent | Shane OAuth (see Ultra section below). v1 `opencode-ai` has NO Ultra option — never install it |
 
 Rules of engagement:
 
@@ -91,3 +92,13 @@ Rules of engagement:
 - **MCP bridge (shared):** GitHub, Cloudflare API, Cloudflare Docs, Context7 (OAuth) — configured identically for VS Code (`.vscode/mcp.json`) and Gemini CLI (`.gemini/settings.json`). No `trust: true`; tool calls stay reviewable.
 - **Dead tools — do not install or recommend:** Gemini Code Assist for individuals (stopped Jun 18 2026; `Google.geminicodeassist` removed + unwanted-listed), Continue (discontinued after Cursor acquisition), Roo Code (shut down May 2026).
 - Handoffs between agents use `ops/handoffs/` per the protocol above, whichever agent writes them.
+
+## Google AI Ultra lane (OpenCode v2 pilot, thru Jan 9 2027)
+
+- **What:** OpenCode v2 (`npm install -g @opencode/cli`; v1 `opencode-ai` has no Ultra option) connected to Shane's Google AI Ultra plan, with a separate monthly allowance. Pilot ends **Jan 9 2027** — treat the lane as temporary; fallback is Gemini CLI / paid Gemini API key (`GEMINI_API_KEY` secret).
+- **Eligible accounts:** personal @gmail Ultra only — Long Beach Shane (`longbeachshane@gmail.com`) or Hughe Jastick. **Never `admin@xecution.org`.**
+- **Connect (Shane runs it; agents never auto-login):** `opencode auth login google-ai-plan`, or in-session `/connect` → **Google AI Ultra plan** → **Sign in with Google (AI Ultra)**. Consent screen must show the OpenCode name/logo; scopes are inference-only (`openid`, `email`, `profile`, `generative-language.peruserquota`). If the consent screen shows anything else, stop.
+- **Models:** `gemini-4-neon`, `gemini-4-carbon`, `gemini-4-hydrogen`, `gemini-3.5-flash-lite`, `gemini-flash-lite-latest`. Routing: Hydrogen / Flash-Lite for routine edits, search, and boilerplate; Neon / Carbon for hard architecture, debugging, and review. Verify with `/models` in-session.
+- **Machine-bound credential:** auth is bound to the machine that completed it. A new/rebuilt codespace needs a fresh connect. The OAuth callback listens on `127.0.0.1` at a random port — in a codespace, forward that port when VS Code prompts, or paste the callback URL/code back into the terminal as instructed. Full steps: `docs/GOOGLE-AI-ULTRA.md`.
+- **Terms caveat — honest, non-negotiable:** the Ultra pilot runs under Google's **Unpaid Services terms**. Google logs prompts, code, tool calls, and responses, including possible human review. Google directs commercial code to a paid Gemini API key. **Default until Shane decides otherwise: Ultra lane is for non-sensitive / public code only** (e.g. public nthgraph surface, experiments, docs). Private flagship/commercial code, secrets-adjacent work, and client material stay on paid-key or other lanes. Shane's call can widen this; agents never widen it silently.
+- **Gates unchanged:** one writer per branch, keys/OAuth are Shane gates, no secret values in chat/repo/logs. Doctor checks opencode major version ≥2 and prints the connect command; it does not fake an auth-state check.
