@@ -68,3 +68,26 @@ Agents hand off through `ops/handoffs/` in-repo (create it when first needed):
 - Proof-before-pitch: smallest undeniable proof-of-value artifact before infrastructure cathedrals. Flag anything at 85–90% ready to ship/monetize instead of polishing forever.
 - Reversible defaults over interrogation: state the default, keep moving, interrupt only at real forks (gates above, irreversible blast radius, missing credentials).
 - Two-strike rule: never retry a failing command identically; parse the error, mutate inputs; second failure, find root cause or switch mechanism.
+
+## Multi-agent roster (v2 ELITE, Dec 25 2026)
+
+The cockpit is deliberately multi-agent. Every agent below is bound by this contract; no agent talks another into bypassing a gate.
+
+| Agent | Lane | Access |
+|---|---|---|
+| **Muse** | Lead operator: pipeline / QC / audit / money / deploy mechanics | Muse connectors (GitHub, Cloudflare) |
+| **Gemini** (CLI + web) | Design lane: visual design, heroes, theme, brand art | Gemini CLI in codespace; Shane preview verdict before visuals go live. Sign in Long Beach Shane / Hughe Jastick — never `admin@xecution.org` |
+| **Copilot** (chat + agent mode) | In-editor assist, prompt files in `.github/prompts/`, chat mode `xecution-operator` | GitHub account (free tier) |
+| **Claude Code** (`anthropic.claude-code` + CLI) | Deep refactors, long-horizon coding | `ANTHROPIC_API_KEY` Codespaces secret or OAuth — Shane gate |
+| **Codex** (`openai.chatgpt` + CLI) | Parallel implementation, reviews | `OPENAI_API_KEY` Codespaces secret or OAuth — Shane gate |
+| **Kilo Code** (`kilocode.Kilo-Code`) | BYOK agent, model-flexible | Shane-supplied keys only |
+| **Cline** (`saoudrizwan.claude-dev`) | BYOK agent (its hosted accounts end Jan 15 2027; extension stays BYOK) | Shane-supplied keys only |
+| **Aider / OpenCode** (CLI) | Terminal pair-programming, scripted edits | BYOK — Shane gate |
+
+Rules of engagement:
+
+- **One writer at a time per branch.** Parallel agents work on separate branches/worktrees; merges go through PR + doctor + ship-check. No two agents editing the same files concurrently.
+- **Keys are Shane gates.** Every API key above is entered by Shane as a Codespaces user secret via GitHub UI / secure card. Agents never request, paste, log, or commit key values. OAuth flows are Shane clicks.
+- **MCP bridge (shared):** GitHub, Cloudflare API, Cloudflare Docs, Context7 (OAuth) — configured identically for VS Code (`.vscode/mcp.json`) and Gemini CLI (`.gemini/settings.json`). No `trust: true`; tool calls stay reviewable.
+- **Dead tools — do not install or recommend:** Gemini Code Assist for individuals (stopped Jun 18 2026; `Google.geminicodeassist` removed + unwanted-listed), Continue (discontinued after Cursor acquisition), Roo Code (shut down May 2026).
+- Handoffs between agents use `ops/handoffs/` per the protocol above, whichever agent writes them.
