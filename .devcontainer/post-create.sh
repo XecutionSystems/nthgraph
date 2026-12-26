@@ -1,63 +1,98 @@
 #!/usr/bin/env bash
-# Xecution post-create: idempotent, $0, no secret values ever printed.
-set -euo pipefail
+# Xecution post-create v2 ELITE: idempotent, $0, no secret values ever printed.
+# Optional installs are non-fatal (no -e): one dead registry must not kill the cockpit.
+set -uo pipefail
 
 log() { printf '[xecution] %s\n' "$*"; }
+warn() { printf '[xecution] WARN: %s\n' "$*"; }
 
-# --- Wrangler (Cloudflare Workers/Pages/D1/KV/R2) ---
-if command -v wrangler >/dev/null 2>&1; then
-  log "wrangler present: $(wrangler --version 2>/dev/null | head -n1 || echo unknown)"
-else
-  log "installing wrangler (global npm)..."
-  npm install -g wrangler
-fi
+# --- Global npm CLIs (install only if missing, each guarded) ---
+# cmd|package|label
+NPM_CLIS=(
+  "wrangler|wrangler|Wrangler (Cloudflare Workers/Pages/D1/KV/R2)"
+  "gemini|@google/gemini-cli|Gemini CLI (design lane; sign in Long Beach Shane / Hughe Jastick, never admin@xecution.org)"
+  "claude|@anthropic-ai/claude-code|Claude Code (needs ANTHROPIC_API_KEY secret or OAuth — Shane gate)"
+  "codex|@openai/codex|Codex CLI (needs OPENAI_API_KEY secret or OAuth — Shane gate)"
+  "opencode|opencode-ai|OpenCode CLI (BYOK — Shane gate)"
+)
+for entry in "${NPM_CLIS[@]}"; do
+  cmd="${entry%%|*}"; rest="${entry#*|}"; pkg="${rest%%|*}"; label="${rest#*|}"
+  if command -v "$cmd" >/dev/null 2>&1; then
+    log "$cmd present: $("$cmd" --version 2>/dev/null | head -n1 || echo unknown)"
+  else
+    log "installing $pkg ($label)..."
+    npm install -g "$pkg" >/dev/null 2>&1 || warn "npm install -g $pkg failed (non-fatal; retry manually)"
+  fi
+done
 
-# --- Gemini CLI ---
-if command -v gemini >/dev/null 2>&1; then
-  log "gemini present: $(gemini --version 2>/dev/null | head -n1 || echo unknown)"
-else
-  log "installing @google/gemini-cli (global npm)..."
-  npm install -g @google/gemini-cli
+# --- Python user CLIs via pip --user (guarded, non-fatal) ---
+# cmd|package
+PY_CLIS=(
+  "aider|aider-chat"
+  "semgrep|semgrep"
+  "ruff|ruff"
+  "uv|uv"
+)
+for entry in "${PY_CLIS[@]}"; do
+  cmd="${entry%%|*}"; pkg="${entry#*|}"
+  if command -v "$cmd" >/dev/null 2>&1; then
+    log "$cmd present: $("$cmd" --version 2>/dev/null | head -n1 || echo unknown)"
+  elif command -v pip3 >/dev/null 2>&1; then
+    log "installing $pkg (pip --user)..."
+    pip3 install --user --quiet "$pkg" >/dev/null 2>&1 || warn "pip install $pkg failed (non-fatal)"
+  else
+    warn "pip3 missing; skipped $pkg"
+  fi
+done
+# pip --user bin dir on PATH for this shell + future shells (idempotent)
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
+if [ -f "$HOME/.bashrc" ] && ! grep -q 'xecution-pip-user-bin' "$HOME/.bashrc" 2>/dev/null; then
+  printf '\n# xecution-pip-user-bin\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$HOME/.bashrc" || warn "could not append PATH to ~/.bashrc (non-fatal)"
 fi
 
 # --- Git credential helper via gh (guarded; Codespaces pre-auths gh) ---
 if command -v gh >/dev/null 2>&1; then
   if gh auth status >/dev/null 2>&1; then
-    gh auth setup-git >/dev/null 2>&1 || log "WARN: gh auth setup-git failed (non-fatal)"
+    gh auth setup-git >/dev/null 2>&1 || warn "gh auth setup-git failed (non-fatal)"
     log "gh authenticated; git credential helper configured"
   else
-    log "WARN: gh not authenticated yet — run: gh auth login"
+    warn "gh not authenticated yet — run: gh auth login"
   fi
 else
-  log "WARN: gh CLI missing (devcontainer feature should provide it)"
+  warn "gh CLI missing (devcontainer feature should provide it)"
 fi
 
-# --- Project dependencies (only if a lockfile/package.json exists) ---
+# --- Project dependencies (only if a lockfile exists) ---
 if [ -f package-lock.json ]; then
-  log "package-lock.json found; running npm ci (ignore-scripts off by default policy: review if it fails)"
-  npm ci || log "WARN: npm ci failed — run manually and read the error"
+  log "package-lock.json found; running npm ci"
+  npm ci || warn "npm ci failed — run manually and read the error"
 elif [ -f package.json ]; then
   log "package.json without lockfile; skipping install (run npm install deliberately)"
 fi
-
 if [ -f requirements.txt ]; then
   log "requirements.txt found; NOT auto-installing Python deps (deliberate, review first)"
 fi
 
-# --- Doctor summary (names only for secrets, never values) ---
-log "doctor summary:"
-for tool in node npm python3 gh wrangler gemini git; do
+# --- Versions table (names only for secrets, never values) ---
+log "versions:"
+for tool in node npm python3 gh git docker terraform aws kubectl helm wrangler gemini claude codex opencode aider semgrep ruff uv; do
   if command -v "$tool" >/dev/null 2>&1; then
-    printf '  PASS %-8s %s\n' "$tool" "$("$tool" --version 2>/dev/null | head -n1 || echo present)"
+    printf '  PASS %-10s %s\n' "$tool" "$("$tool" --version 2>/dev/null | head -n1 || echo present)"
   else
-    printf '  WARN %-8s missing\n' "$tool"
+    printf '  WARN %-10s missing\n' "$tool"
   fi
 done
-for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID GEMINI_API_KEY; do
+for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID GEMINI_API_KEY ANTHROPIC_API_KEY OPENAI_API_KEY CONTEXT7_API_KEY; do
   if [ -n "${!name:-}" ]; then
     printf '  PASS secret %-24s present (value hidden)\n' "$name"
   else
-    printf '  WARN secret %-24s absent — set as Codespaces user secret\n' "$name"
+    printf '  WARN secret %-24s absent — set as Codespaces user secret (Shane gate)\n' "$name"
   fi
 done
-log "done. Next: wrangler whoami (after secrets) | gemini (OAuth/key) | bash scripts/doctor.sh if copied in"
+
+# --- Doctor (final verdict; non-fatal here so creation never hard-fails on WARN) ---
+if [ -f scripts/xecution-doctor.sh ]; then
+  log "running doctor:"
+  bash scripts/xecution-doctor.sh . || warn "doctor reported FAIL — read output above"
+fi
+log "done. Next: wrangler whoami (after secrets) | gemini | claude | codex | doctor task in VS Code"
