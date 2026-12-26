@@ -13,7 +13,7 @@ NPM_CLIS=(
   "gemini|@google/gemini-cli|Gemini CLI (design lane; sign in Long Beach Shane / Hughe Jastick, never admin@xecution.org)"
   "claude|@anthropic-ai/claude-code|Claude Code (needs ANTHROPIC_API_KEY secret or OAuth — Shane gate)"
   "codex|@openai/codex|Codex CLI (needs OPENAI_API_KEY secret or OAuth — Shane gate)"
-  "opencode|opencode-ai|OpenCode CLI (BYOK — Shane gate)"
+  "opencode|@opencode/cli|OpenCode v2 CLI — Google AI Ultra pilot lane (auth is Shane gate; see docs/GOOGLE-AI-ULTRA.md)"
 )
 for entry in "${NPM_CLIS[@]}"; do
   cmd="${entry%%|*}"; rest="${entry#*|}"; pkg="${rest%%|*}"; label="${rest#*|}"
@@ -24,6 +24,23 @@ for entry in "${NPM_CLIS[@]}"; do
     npm install -g "$pkg" >/dev/null 2>&1 || warn "npm install -g $pkg failed (non-fatal; retry manually)"
   fi
 done
+
+# --- OpenCode must be v2 (@opencode/cli). v1 (opencode-ai) has NO Google AI Ultra option. ---
+if command -v opencode >/dev/null 2>&1; then
+  oc_ver="$(opencode --version 2>/dev/null | head -n1)"
+  oc_major="$(printf '%s' "$oc_ver" | grep -oE '[0-9]+' | head -n1)"
+  if [ "${oc_major:-0}" -ge 2 ] 2>/dev/null; then
+    log "opencode v2 verified: $oc_ver"
+    log "Google AI Ultra pilot next step (Shane runs it, no auto-login): opencode auth login google-ai-plan"
+    log "  personal @gmail Ultra only (longbeachshane@gmail.com / Hughe Jastick), never admin@xecution.org"
+    log "  CAVEAT: unpaid-terms — Google logs prompts/code/tool calls/responses incl. human review;"
+    log "  commercial code is directed to a paid Gemini API key. See docs/GOOGLE-AI-ULTRA.md"
+  else
+    warn "opencode is v1 ($oc_ver) — NO Google AI Ultra option. Fix: npm install -g @opencode/cli"
+  fi
+else
+  warn "opencode missing — install: npm install -g @opencode/cli (v2; v1 opencode-ai has no Ultra lane)"
+fi
 
 # --- Python user CLIs via pip --user (guarded, non-fatal) ---
 # cmd|package
