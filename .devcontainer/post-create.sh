@@ -90,6 +90,18 @@ if [ -f requirements.txt ]; then
   log "requirements.txt found; NOT auto-installing Python deps (deliberate, review first)"
 fi
 
+# --- kubectl + helm (guarded; devcontainer feature failed build Dec 25, recovery mode) ---
+if ! command -v kubectl >/dev/null 2>&1; then
+  KVER="$(curl -fsSL https://dl.k8s.io/release/stable.txt 2>/dev/null || echo v1.31.0)"
+  curl -fsSLo /tmp/kubectl "https://dl.k8s.io/release/${KVER}/bin/linux/amd64/kubectl" 2>/dev/null \
+    && sudo install -m 0755 /tmp/kubectl /usr/local/bin/kubectl \
+    && log "kubectl installed ${KVER}" || warn "kubectl install failed (non-fatal)"
+fi
+if ! command -v helm >/dev/null 2>&1; then
+  curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 2>/dev/null | bash >/dev/null 2>&1 \
+    && log "helm installed" || warn "helm install failed (non-fatal)"
+fi
+
 # --- Versions table (names only for secrets, never values) ---
 log "versions:"
 for tool in node npm python3 gh git docker terraform aws kubectl helm wrangler gemini claude codex opencode aider semgrep ruff uv; do
