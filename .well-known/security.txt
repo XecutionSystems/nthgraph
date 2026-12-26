@@ -1,0 +1,7 @@
+Contact: mailto:shane@xecution.org
+Expires: 2027-12-31T23:59:59Z
+Preferred-Languages: en
+Canonical: https://nth.xecution.org/.well-known/security.txt
+Policy: https://xecution.org/
+# Canonical URL above is the intended production location; confirm it resolves
+# after the owner-approved deploy before relying on it.
