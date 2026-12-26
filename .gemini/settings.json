@@ -1,0 +1,19 @@
+{
+  "context": {
+    "fileName": [
+      "AGENTS.md",
+      "GEMINI.md"
+    ]
+  },
+  "mcpServers": {
+    "cloudflare-api": {
+      "httpUrl": "https://mcp.cloudflare.com/mcp"
+    },
+    "cloudflare-docs": {
+      "httpUrl": "https://docs.mcp.cloudflare.com/mcp"
+    },
+    "github": {
+      "httpUrl": "https://api.githubcopilot.com/mcp/"
+    }
+  }
+}
