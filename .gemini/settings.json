@@ -12,6 +12,9 @@
     "cloudflare-docs": {
       "httpUrl": "https://docs.mcp.cloudflare.com/mcp"
     },
+    "context7": {
+      "httpUrl": "https://mcp.context7.com/mcp/oauth"
+    },
     "github": {
       "httpUrl": "https://api.githubcopilot.com/mcp/"
     }
