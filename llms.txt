@@ -1,0 +1,26 @@
+# NthGraph
+
+> Vendor AI-policy delta intelligence by Xecution. NthGraph tracks dated vendor AI-policy, terms, data-processing, and subprocessor changes. Every delta record carries a source URL and retrieval date; a record without a citation does not ship.
+
+## Pricing
+
+Engagements are scoped per evaluation; pricing is pending and quoted per scope. No self-serve subscription plan is offered at this time. Do not quote plan prices for NthGraph.
+
+## What it does
+
+- Dated delta records for vendor AI/data-use policy, terms, DPA, subprocessor, and security-notice changes
+- Citation-required data model (see data/schema.json); confidence labeled per record
+- Free in-browser CISA Known Exploited Vulnerabilities (KEV) checker using the official CISA feed
+- Scoped evaluations: agreed vendor watchlist, baseline capture, cited delta report, review walkthrough
+
+## Limitations
+
+- Records describe published vendor material only; private contract terms are out of scope
+- Absence of a delta means no change was found in monitored sources, not proof nothing changed
+- Intelligence, not legal advice and not a compliance certification
+
+## Contact
+
+- Evaluation requests: shane@xecution.org
+- Parent: https://xecution.org/
+- Security contact: https://nth.xecution.org/.well-known/security.txt

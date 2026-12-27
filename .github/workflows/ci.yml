@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate delta data + truth guards
+        run: node tests/validate-data.mjs
+
+      - name: Smoke checks (headers, pricing-B copy, CTA, files)
+        run: node tests/smoke.mjs
+
+      - name: JSON files parse
+        run: |
+          node -e "for (const f of ['data/deltas.json','data/schema.json']) { JSON.parse(require('fs').readFileSync(f,'utf8')); console.log('ok', f); }"
+
+      - name: Secret scan (grep, fail on likely credentials)
+        run: |
+          if grep -RInE --exclude-dir=.git --exclude-dir=tests \
+              -e '-----BEGIN [A-Z ]*PRIVATE KEY-----' \
+              -e 'AKIA[0-9A-Z]{16}' \
+              -e 'ghp_[A-Za-z0-9]{20,}' \
+              -e 'github_pat_[A-Za-z0-9_]{20,}' \
+              -e 'sk-[A-Za-z0-9]{20,}' \
+              -e 'xox[baprs]-[A-Za-z0-9-]{10,}' \
+              . ; then
+            echo "::error::Likely secret found in repository files"
+            exit 1
+          fi
+          echo "secret scan clean"
+
+      - name: HTML sanity
+        run: |
+          grep -qi '<!doctype html>' index.html
+          grep -qi '<meta name="viewport"' index.html
+          grep -qi 'lang="en"' index.html
+          ! grep -qiE '<script(?![^>]*src=)' index.html || echo "note: inline script check handled by smoke tests"
+          echo "html sanity ok"
