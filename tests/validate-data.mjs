@@ -75,22 +75,25 @@ const bannedClaims = [
   "run" + "Scan",
 ];
 
-function walk(dir, out = []) {
-  for (const name of readdirSync(dir)) {
-    if (name === "tests" || name === ".git" || name === "node_modules") continue;
-    const p = join(dir, name);
-    if (statSync(p).isDirectory()) walk(p, out);
-    else if (/\.(html|js|css|json|md|txt|xml|yml|yaml)$/.test(name) || name === "_headers") out.push(p);
-  }
-  return out;
-}
+// Site files only: repo docs (AGENTS.md etc.) legitimately contain words like
+// audit/money; scanning them false-positives on "/mo". Pricing pattern is
+// pricing-shaped: $149/mo, 149/mo, $149 per month.
+const siteFiles = [
+  "index.html", "app.js", "styles.css", "404.html", "llms.txt", "robots.txt",
+  "sitemap.xml", "_headers", ".well-known/security.txt",
+  "data/deltas.json", "data/schema.json", "README.md",
+  "docs/METHODOLOGY.md", "docs/EVALUATION.md",
+];
+const pricingRe = /\$\s?\d[\d,]*\s*(\/\s?mo\b|per\s+month\b)|\b(149|299|599)\s*\/\s?mo\b/i;
 
-for (const file of walk(root)) {
-  const text = readFileSync(file, "utf8");
-  const rel = file.slice(root.length + 1);
+for (const rel of siteFiles) {
+  const file = join(root, rel);
+  let text;
+  try { text = readFileSync(file, "utf8"); } catch { continue; }
   for (const s of bannedPricing) {
     if (text.includes(s)) fail(`${rel}: banned pricing string "${s}" (pricing B: scoped per evaluation)`);
   }
+  if (pricingRe.test(text)) fail(`${rel}: banned monthly pricing pattern (pricing B: scoped per evaluation)`);
   for (const s of bannedClaims) {
     if (text.includes(s)) fail(`${rel}: banned fake-claim string "${s}"`);
   }
